@@ -44,6 +44,7 @@ Memory map:
 ## Credits and acknowledgements
 
 - Einar Saukas and his amazing [BRAINIAC](https://spectrumcomputing.co.uk/entry/31171/ZX-Spectrum/BRAINIAC) and [PATHFINDER](https://spectrumcomputing.co.uk/entry/28178/ZX-Spectrum/PATHFINDER) adaptations, loading screen and King+ font.
+- Shiru and his [BeepFX](https://shiru.untergrund.net/software.shtml) sound effects tool.
 - ChibiAkumas [lessons](https://www.chibiakumas.com/z80/simplesamples.php#LessonS2).
 - Santiago Romero [assembler course](https://wiki.speccy.org/cursos/ensamblador/indice).
 - Special thanks to my wife Sonia.
@@ -51,6 +52,8 @@ Memory map:
 ## License
 
 The source code written by Antonio Luque is released under the [MIT license](LICENSE).
+
+`Sound.z80asm` is based on the sound effects player generated with [BeepFX](https://shiru.untergrund.net/software.shtml) by Shiru, released under the [WTFPL v2](http://www.wtfpl.net/) license, and adapted for Hex by Antonio Luque.
 
 ### Third-party material
 
