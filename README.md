@@ -47,6 +47,7 @@ Memory map:
 - Shiru and his [BeepFX](https://shiru.untergrund.net/software.shtml) sound effects tool.
 - ChibiAkumas [lessons](https://www.chibiakumas.com/z80/simplesamples.php#LessonS2).
 - Santiago Romero [assembler course](https://wiki.speccy.org/cursos/ensamblador/indice).
+- The [Spectrum Computing forums](https://spectrumcomputing.co.uk/forums/) community, for their help and code contributions.
 - Special thanks to my wife Sonia.
 
 ## License
@@ -63,6 +64,6 @@ The following material is not covered by the MIT license. Its copyright remains 
 - `PathFinder.z80asm`: based on [PATHFINDER](https://spectrumcomputing.co.uk/entry/28178/ZX-Spectrum/PATHFINDER) by Einar Saukas, adapted for Hex by Antonio Luque with the help of Einar Saukas. © Einar Saukas and Antonio Luque, used in Hex with Einar Saukas' permission.
 - `Timer.z80asm`: based on the disassembly of "Chess", © 1982 Psion.
 - `Input_Move` routine (`Input.z80asm`) and `Print_String` routine (`Print.z80asm`): based on examples from Santiago Romero's [assembler course](https://wiki.speccy.org/cursos/ensamblador/indice), licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-- Loading screen (`TapeFiles/hex2$.tap`): © Einar Saukas, used in Hex with his permission.
+- Loading screen (`TapeFiles/hex2$.tap` and its screenshot `hex-load.png`): © Einar Saukas, used in Hex with his permission.
 - King+ font (`Z80CodeFiles/King+.bin`): designed by Einar Saukas for Hex, based on the "King" font from the [ZX-ALFA](https://spectrumcomputing.co.uk/entry/25245/ZX-Spectrum/ZX-ALFA) collection. Used in Hex with his permission.
 - `Rom/ZxSpectrum48.rom`: ZX Spectrum 48K ROM, © 1982 Sinclair Research Ltd, now owned by Amstrad. It is included unmodified for use with the emulator of the development environment. Amstrad have kindly given their permission for the redistribution of their copyrighted material but retain that copyright.
