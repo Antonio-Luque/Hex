@@ -50,4 +50,14 @@ Memory map:
 
 ## License
 
-[MIT](LICENSE) © Antonio Luque and Einar Saukas
+The source code written by Antonio Luque is released under the [MIT license](LICENSE).
+
+### Third-party material
+
+The following material is not covered by the MIT license. Its copyright remains with its owners:
+
+- `Brainiac.z80asm`: [BRAINIAC](https://spectrumcomputing.co.uk/entry/31171/ZX-Spectrum/BRAINIAC) by Einar Saukas, adapted for Hex by Einar Saukas. © Einar Saukas, used in Hex with his permission.
+- `PathFinder.z80asm`: based on [PATHFINDER](https://spectrumcomputing.co.uk/entry/28178/ZX-Spectrum/PATHFINDER) by Einar Saukas, adapted for Hex by Antonio Luque with the help of Einar Saukas. © Einar Saukas and Antonio Luque, used in Hex with Einar Saukas' permission.
+- Loading screen (`TapeFiles/hex2$.tap`): © Einar Saukas, used in Hex with his permission.
+- King+ font (`Z80CodeFiles/King+.bin`): designed by Einar Saukas for Hex, based on the "King" font from the [ZX-ALFA](https://spectrumcomputing.co.uk/entry/25245/ZX-Spectrum/ZX-ALFA) collection. Used in Hex with his permission.
+- `Rom/ZxSpectrum48.rom`: ZX Spectrum 48K ROM, © 1982 Sinclair Research Ltd, now owned by Amstrad. It is included unmodified for use with the emulator of the development environment. Amstrad have kindly given their permission for the redistribution of their copyrighted material but retain that copyright.
