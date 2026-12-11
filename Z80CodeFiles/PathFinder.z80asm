@@ -114,9 +114,10 @@ PathFinder_CopyLoop
 ; Input:    Z    = flag set when (HL) is FRIEND
 ;           C    = current distance (also with a flag at 6th bit that indicates a friendly position)
 ;           HL   = current position address (on either cyan boards or red boards)
+;           IYH  = queue tail address (low byte)
 ;           SP+2 = queue head address (on either cyan queue or red queue areas)
 ;
-; Output:   -
+; Output:   IYH  = queue tail address (low byte), updated
 ;
 ; Destroys: B, DE
 ; ----------------------------------------------------------------------------------------------------------------------
@@ -126,27 +127,31 @@ PathFinder_Update:
                         djnz    PathFinder_EMPTY            ; if (hl) = EMPTY, jump below
 ; if (HL) = SKIPPED, then set (HL) = C+1 and insert HL at queue tail
 PathFinder_Skipped:
-                        ld      (hl), c                     ; save current distance in current position
-                        inc     (hl)                        ; increment distance of current position
-                        res     6, (hl)                     ; reset friendly token flag
+                        ld      b, c                        ; get current distance
+                        inc     b                           ; increment distance
+                        res     6, b                        ; reset friendly token flag
+                        ld      (hl), b                     ; save distance in current position
+                        inc     iyh                         ; move queue tail down
+                        ld      d, h                        ; DE points to queue tail address
+                        dec     d                           ; (queue area is just one page below the boards)
+                        ld      e, iyh
                         ex      de, hl                      ; store current position in DE
-@Queue_Tail
-                        ld      hl, $0000                   ; HL points to queue tail address (changed before call)
-                        inc     l                           ; move queue tail down
                         ld      (hl), e                     ; store position into queue tail
-                        ld      (@Queue_Tail+1), hl         ; update queue tail
                         ex      de, hl                      ; restore current position
                         ret
 ; if (HL) = FRIEND, then set (HL) = C and insert HL at queue head
 PathFinder_Friendly
-                        ld      (hl), c                     ; save current distance in current position
-                        set     6, (hl)                     ; set friendly token flag
+                        ld      b, c                        ; get current distance
+                        set     6, b                        ; set friendly token flag
+                        ld      (hl), b                     ; save distance in current position
                         ld      b, l                        ; save current position in B
                         pop     de                          ; preserve RET address
-                        ex      (sp), hl                    ; retrieve queue head
+                        pop     hl                          ; retrieve queue head
                         ld      (hl), b                     ; push this position into queue head
                         dec     l                           ; move queue head up
-                        ex      (sp), hl                    ; update queue head
+                        push    hl                          ; update queue head
+                        ld      l, b                        ; restore current position
+                        inc     h                           ; (boards are just one page above the queue area)
                         push    de                          ; restore RET address
                         ret
 ; if (HL) = EMPTY, then set (HL) = C+1 if current distance is friendly, set (HL) = SKIPPED otherwise
@@ -166,7 +171,7 @@ PathFinder_EMPTY
 ;           A  = last edge position visited (-1), otherwise
 ;           HL = cyan queue head address
 ;
-; Uses:     @Queue_Tail (queue pointer in 'PathFinder_Update' routine)
+; Uses:     @Edge_Distance (distance to check edge positions in 'PathFinder' routine)
 ;
 ; Destroys: BC, DE, IY
 ; ----------------------------------------------------------------------------------------------------------------------
@@ -177,10 +182,12 @@ PathFinder_Cyan_UpDown:
 
 ; entry point for PathFinder_VictoryPath
 PathFinder_Cyan_CheckPath:
-                        ld      iy, $0900                   ; IYH = distance to check edge positions
-                                                            ; IYL = last edge position visited
+                        ld      a, 9                        ; set distance to check edge positions
+                        ld      (@Edge_Distance+1), a
+                        ld      iyl, b                      ; IYL = last edge position visited (B = 0 here)
+                        ld      a, l
+                        ld      iyh, a                      ; IYH = cyan queue tail (low byte)
                         ld      h, CYAN_QUEUE_AREA/256      ; HL points to cyan queue area address
-                        ld      (@Queue_Tail+1), hl         ; initialize cyan queue tail
                         push    hl                          ; store cyan queue head
 
                         ; set up cyan board (up-down) start positions distances
@@ -218,7 +225,7 @@ PathFinder_Cyan_CheckPath:
 ;           A  = last edge position visited (-1), otherwise
 ;           HL = cyan queue head address
 ;
-; Uses:     @Queue_Tail (queue pointer in 'PathFinder_Update' routine)
+; Uses:     @Edge_Distance (distance to check edge positions in 'PathFinder' routine)
 ;
 ; Destroys: BC, DE, IY
 ; ----------------------------------------------------------------------------------------------------------------------
@@ -227,9 +234,12 @@ PathFinder_Cyan_DownUp:
                         ld      de, CYAN_BOARD_DOWN_UP-1    ; DE points to cyan board down-up address (up-right corner)
                         call    PathFinder_CopyPositions    ; copy from cyan positions to cyan board down-up
 
-                        ld      iy, $F700                   ; IYH = distance to check edge positions
-                                                            ; IYL = last edge position visited
-                        ld      hl, (@Queue_Tail+1)         ; retreive cyan queue tail
+                        ld      a, -9                       ; set distance to check edge positions
+                        ld      (@Edge_Distance+1), a
+                        ld      iyl, b                      ; IYL = last edge position visited (B = 0 here)
+                        ld      a, iyh                      ; retrieve cyan queue tail (IYH)
+                        ld      l, a
+                        ld      h, CYAN_QUEUE_AREA/256
                         push    hl                          ; initialize cyan queue head
 
                         ; set up cyan board (down-up) start positions distances
@@ -268,7 +278,7 @@ PathFinder_Cyan_DownUp:
 ;           A  = last edge position visited (-1), otherwise
 ;           HL = red queue head address
 ;
-; Uses:     @Queue_Tail (queue pointer in 'PathFinder_Update' routine)
+; Uses:     @Edge_Distance (distance to check edge positions in 'PathFinder' routine)
 ;
 ; Destroys: BC, DE, IY
 ; ----------------------------------------------------------------------------------------------------------------------
@@ -279,10 +289,12 @@ PathFinder_Red_LeftRight:
 
 ; entry point for PathFinder_VictoryPath
 PathFinder_Red_CheckPath
-                        ld      iy, $0100                   ; IYH = distance to check edge positions
-                                                            ; IYL = last edge position visited
+                        ld      a, 1                        ; set distance to check edge positions
+                        ld      (@Edge_Distance+1), a
+                        ld      iyl, b                      ; IYL = last edge position visited (B = 0 here)
+                        ld      a, l
+                        ld      iyh, a                      ; IYH = red queue tail (low byte)
                         ld      h, RED_QUEUE_AREA/256       ; HL points to red queue area address
-                        ld      (@Queue_Tail+1), hl         ; initialize red queue tail
                         push    hl                          ; store red queue head
 
                         ; set up red board (left-right) start positions distances
@@ -320,7 +332,7 @@ PathFinder_Red_CheckPath
 ;           A  = last edge position visited (-1), otherwise
 ;           HL = red queue head address
 ;
-; Uses:     @Queue_Tail (queue pointer in 'PathFinder_Update' routine)
+; Uses:     @Edge_Distance (distance to check edge positions in 'PathFinder' routine)
 ;
 ; Destroys: BC, DE, IY
 ; ----------------------------------------------------------------------------------------------------------------------
@@ -329,9 +341,12 @@ PathFinder_Red_RightLeft:
                         ld      de, RED_BOARD_RIGHT_LEFT-1  ; DE points to red board right-left addr. (up-right corner)
                         call    PathFinder_CopyPositions    ; copy from red positions to red board right-left
 
-                        ld      iy, $FF00                   ; IYH = distance to check edge positions
-                                                            ; IYL = last edge position visited
-                        ld      hl, (@Queue_Tail+1)         ; retreive red queue tail
+                        ld      a, -1                       ; set distance to check edge positions
+                        ld      (@Edge_Distance+1), a
+                        ld      iyl, b                      ; IYL = last edge position visited (B = 0 here)
+                        ld      a, iyh                      ; retrieve red queue tail (IYH)
+                        ld      l, a
+                        ld      h, RED_QUEUE_AREA/256
                         push    hl                          ; initialize red queue head
 
                         ; set up red board (right-left) start positions distances
@@ -366,15 +381,14 @@ PathFinder_Red_RightLeft:
 ; The algorithm is implemented running PATHFINDER, starting at the corresponding side of the input board
 ;
 ; Input:    HL  = cyan or red queue area address
-;           IYH = distance to check edge positions
+;           IYH = queue tail address (low byte)
 ;           IYL = 0
+;           @Edge_Distance+1 = distance to check edge positions
 ;
 ; Output:   A   = -1, if corresponding edge couldn't be reached
 ;           A   =  0, if there is chain of connected (color) tokens between the two edges
 ;           A   = last edge position visited (-1), otherwise
 ;           HL  = cyan or red queue head address
-;
-; Uses:     @Queue_Tail (queue pointer in 'PathFinder_Update' routine)
 ;
 ; Destroys: BC, DE, IY
 ; ----------------------------------------------------------------------------------------------------------------------
@@ -389,7 +403,8 @@ PathFinder:
                         ; look for adjacent positions
 
                         ld      a, l                        ; get current position
-                        add     a, iyh                      ; add distance to check edge positions
+@Edge_Distance
+                        add     a, $00                      ; add distance to check edge positions (changed before)
                         ld      l, a                        ; move HL to calculated position address
                         bit     7, (hl)                     ; is it an edge?
                         jr      nz, PathFinder_Adjacent     ; yes, update adjacent positions
@@ -421,7 +436,7 @@ PathFinder_First
                         cp      (hl)                        ; check lower-right neighbor distance
                         call    nc, PathFinder_Update
                         pop     hl                          ; retreive queue head address
-                        ld      a, (@Queue_Tail+1)          ; get queue tail address (low-byte)
+                        ld      a, iyh                      ; get queue tail address (low byte)
                         cp      l                           ; is queue empty?
                         jp      nz, PathFinder              ; no, repeat until queue is empty
 
@@ -839,7 +854,7 @@ PathFinder_RedScore
 ;
 ; Uses:     POTENTIALS (speccy board potential and attack mobility)
 ;
-; Destroys: A', BC, DE, HL
+; Destroys: A', BC, DE, HL, IY
 ; ----------------------------------------------------------------------------------------------------------------------
 PathFinder_CyanScore
                         call    PathFinder_Cyan_UpDown      ; calculate CYAN two-distance from UP to DOWN edge
@@ -921,11 +936,13 @@ PathFinder_Evaluation:
 ; Output:   B = attack mobility
 ;           C = board potential
 ;
-; Destroys: A, DE, HL, IYL
+; Destroys: A, DE, HL, IY
 ; ----------------------------------------------------------------------------------------------------------------------
 PathFinder_Potentials:
                         ld      bc, $00FF                   ; initialize attack mobility and board potential
-                        ld      iyl, 61                     ; number of cells to be checked (loop counter)
+                        ld      iyl, 7                      ; number of rows to be checked (outer loop counter)
+Potentials_Row
+                        ld      iyh, 7                      ; number of cells per row (inner loop counter)
 Potentials_Loop
                         ld      a, (hl)                     ; get cell's two-distance pointed by HL
                         cp      $40                         ; is cell occupied or border?
@@ -938,7 +955,7 @@ Potentials_Loop
                         add     a, (hl)                     ; sum both two-distances (calculate cell potential)
                         cp      c                           ; is the new potential = board potential?
                         jr      z, Potentials_Increment     ; yes, increment attack mobility
-                        jr      nc, Potentials_Update       ; if (new potential > board potential) update and skip
+                        jp      nc, Potentials_Update       ; if (new potential > board potential) update and skip
                         ld      c, a                        ; board potential = new potential
                         ld      b, 0                        ; restart attack mobility
 Potentials_Increment
@@ -948,17 +965,24 @@ Potentials_Update
 Potentials_Next
                         inc     e                           ; move to next cell of each board
                         inc     l
-                        dec     iyl                         ; decrement loop counter
-                        jp      nz, Potentials_Loop         ; repeat until end of boards
+                        dec     iyh                         ; decrement inner loop counter
+                        jp      nz, Potentials_Loop         ; repeat until end of row
+Potentials_NextRow
+                        inc     e                           ; skip borders of each board
+                        inc     e
+                        inc     l
+                        inc     l
+                        dec     iyl                         ; decrement outer loop counter
+                        jp      nz, Potentials_Row          ; repeat until end of boards
                         ret
 Potentials_Infinite
                         rra                                 ; as carry flag is set, the 7th bit of A is set
                         ld      (hl), a                     ; save potential as infinite in the cell pointed by HL
                         inc     e                           ; move to next cell of each board
                         inc     l
-                        dec     iyl                         ; decrement loop counter
-                        jp      nz, Potentials_Loop         ; repeat until end of boards
-                        ret
+                        dec     iyh                         ; decrement inner loop counter
+                        jp      nz, Potentials_Loop         ; repeat until end of row
+                        jp      Potentials_NextRow          ; skip borders and continue with next row
 
 ; ----------------------------------------------------------------------------------------------------------------------
 ; PathFinder_Candidates: search candidates based on score result and boards potentials
@@ -972,7 +996,7 @@ Potentials_Infinite
 ;
 ; Uses:     AI_PLAYER (speccy side)
 ;
-; Destroys: A, A', BC, DE, HL
+; Destroys: A, A', BC, DE, HL, IY
 ; ----------------------------------------------------------------------------------------------------------------------
 PathFinder_Candidates:
                         ld      (ix+0), 0                   ; set candidates endmarker
@@ -1001,15 +1025,18 @@ Candidates_2ndBest
                         cp      $20                         ; is potential >= $20? (2nd best max potential)
                         jr      nc, Candidates_2ndBest_Exit ; yes, stop searching 2nd best potential
 
-                        ld      b, 61                       ; number of cells to be checked (loop counter)
+                        ld      bc, 61                      ; number of cells to be checked (loop counter)
 Candidates_2ndBest_Loop
-                        cp      (hl)                        ; is current board potential = 2nd best board potential?
-                        jp      nz, Candidates_2ndBest_Next ; no, skip to next potential
-                        inc     ixl                         ; yes, insert candidate
+                        cpir                                ; search next cell with 2nd best board potential
+                        jr      nz, Candidates_2ndBest_Next ; not found, end of search
+                        dec     hl                          ; found, CPIR leaves HL one position ahead
+                        inc     ix                          ; insert candidate
                         ld      (ix+0), l
+                        inc     hl                          ; restore HL to continue searching
+                        jp      pe, Candidates_2ndBest_Loop ; repeat while there are cells left (BC <> 0)
+                                                            ; (16-bit INC/DEC above preserve P/V flag from CPIR)
 Candidates_2ndBest_Next
-                        inc     l                           ; move HL to next board potential address
-                        djnz    Candidates_2ndBest_Loop     ; repeat for each cell
+                        ld      c, a                        ; restore second best potential in C
                         ld      a, ixl                      ; A = current candidates position
                         cp      e                           ; new candidates inserted?
                         jr      z, Candidates_2ndBest       ; no, repeat until new candidates inserted

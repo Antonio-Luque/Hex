@@ -27,7 +27,6 @@
     <None Include="hex-load.png" />
     <None Include="Listings\Hex2.list" />
     <None Include="README.md" />
-    <None Include="Z80CodeFiles\.gitattributes" />
     <None Include="Z80CodeFiles\King+.bin" />
   </ItemGroup>
   <ItemGroup>
