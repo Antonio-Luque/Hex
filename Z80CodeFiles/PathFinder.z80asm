@@ -945,7 +945,7 @@ Potentials_Row
                         ld      iyh, 7                      ; number of cells per row (inner loop counter)
 Potentials_Loop
                         ld      a, (hl)                     ; get cell's two-distance pointed by HL
-                        cp      $40                         ; is cell occupied or border?
+                        cp      $40                         ; is cell occupied?
                         jr      nc, Potentials_Next         ; yes, skip to next cell
                         cp      $04                         ; cell distance was not updated?
                         jr      c, Potentials_Infinite      ; yes, set cell potential as infinite and skip
