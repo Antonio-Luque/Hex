@@ -1063,8 +1063,8 @@ Candidates_Best_Loop
 Candidates_Winner
                         ld      a, (AI_PLAYER)              ; check speccy side
                         or      a                           ; is it FRIEND?
-                        jp      po, Candidates_CyanTwoDist  ; yes, fill candidates from cyan potentials
-                        jr      Candidates_RedPotentials    ; no, fill candidates from red potentials
+                        jp      po, Candidates_Cyan         ; yes, fill candidates from cyan potentials
+                        jr      Candidates_Red              ; no, fill candidates from red potentials
 
 ; ----------------------------------------------------------------------------------------------------------------------
 ; Fill candidates for defeated color
@@ -1078,7 +1078,7 @@ Candidates_Defeat
 
                         call    PathFinder_Cyan_UpDown      ; calculate cyan two-distance from UP to DOWN edge
                         call    PathFinder_Cyan_DownUp      ; calculate cyan two-distance from DOWN to UP edge
-Candidates_CyanTwoDist
+Candidates_Cyan
                         ld      hl, CYAN_BOARD_UP_DOWN+9    ; HL points to cyan board up-down address (1st position)
                         ld      de, CYAN_BOARD_DOWN_UP+1    ; DE points to cyan board down-up address (1st position)
                         call    PathFinder_Potentials       ; calculate cyan potentials
@@ -1089,7 +1089,7 @@ Candidates_CyanTwoDist
 Candidates_RedTwoDist
                         call    PathFinder_Red_LeftRight    ; calculate red two-distance from LEFT to RIGHT edge
                         call    PathFinder_Red_RightLeft    ; calculate red two-distance from RIGHT to LEFT edge
-Candidates_RedPotentials
+Candidates_Red
                         ld      hl, RED_BOARD_LEFT_RIGHT+9  ; HL points to red board left-right address (1st pos.)
                         ld      de, RED_BOARD_RIGHT_LEFT+1  ; DE points to red board right-left address (1st position)
                         call    PathFinder_Potentials       ; calculate red potentials
